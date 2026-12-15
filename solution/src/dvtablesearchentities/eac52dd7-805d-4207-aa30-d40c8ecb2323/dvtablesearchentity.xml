@@ -1,0 +1,10 @@
+<dvtablesearchentity dvtablesearchentityid="eac52dd7-805d-4207-aa30-d40c8ecb2323">
+  <dvtablesearch>
+    <dvtablesearchid>32fa26ed-b2c0-45e9-87b3-0978f2dfb73b</dvtablesearchid>
+  </dvtablesearch>
+  <entitylogicalname>msemr_appointmentemr</entitylogicalname>
+  <iscustomizable>0</iscustomizable>
+  <name>msemr_appointmentemr</name>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</dvtablesearchentity>

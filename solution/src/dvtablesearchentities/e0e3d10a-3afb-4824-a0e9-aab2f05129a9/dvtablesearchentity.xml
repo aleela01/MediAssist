@@ -1,0 +1,10 @@
+<dvtablesearchentity dvtablesearchentityid="e0e3d10a-3afb-4824-a0e9-aab2f05129a9">
+  <dvtablesearch>
+    <dvtablesearchid>32fa26ed-b2c0-45e9-87b3-0978f2dfb73b</dvtablesearchid>
+  </dvtablesearch>
+  <entitylogicalname>contact</entitylogicalname>
+  <iscustomizable>0</iscustomizable>
+  <name>Contact</name>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</dvtablesearchentity>

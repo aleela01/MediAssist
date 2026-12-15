@@ -33,3 +33,7 @@ All names and emails are invented. Created via Dataverse Web API.
 | Paolo Ricci | Luca Romano | Routine | Dermatology – skin lesion check | yes |
 | Giorgio Greco | Giulia Ferrari | Urgent | Neurology – recurrent dizziness | no |
 | Elena Bruno | Luca Romano | Routine | Endocrinology – thyroid follow-up | no |
+| Sara Marino | Giulia Ferrari | Urgent | Cardiology – palpitations (used to test the flow) | no |
+
+## Follow-up tasks
+Created automatically by the flow for urgent referrals without an appointment (e.g. *URGENT: book appointment for Sara Marino*).

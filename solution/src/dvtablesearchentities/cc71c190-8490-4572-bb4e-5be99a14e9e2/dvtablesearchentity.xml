@@ -1,0 +1,10 @@
+<dvtablesearchentity dvtablesearchentityid="cc71c190-8490-4572-bb4e-5be99a14e9e2">
+  <dvtablesearch>
+    <dvtablesearchid>32fa26ed-b2c0-45e9-87b3-0978f2dfb73b</dvtablesearchid>
+  </dvtablesearch>
+  <entitylogicalname>msemr_referralrequest</entitylogicalname>
+  <iscustomizable>0</iscustomizable>
+  <name>msemr_referralrequest</name>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</dvtablesearchentity>

@@ -116,8 +116,14 @@ Flow: **MediAssist - Urgent referral without appointment**
 
 ![Follow-up task on the patient timeline](docs/images/task.jpg)
 
-### 3. AI agent — Copilot Studio *(in progress)*
-A conversational agent to answer questions like *"Which urgent referrals still have no appointment?"*.
+### 3. AI agent — Copilot Studio
+Agent: **MediAssist Agent** (generative orchestration, Dataverse knowledge)
+
+- Knowledge sources: `msemr_referralrequest`, `msemr_appointmentemr`, `contact`
+- Instructions: answer only from Dataverse data, never invent patients or dates, no medical advice, flag referrals that are **Urgent + Active + without appointment**, reply in the user's language
+- Example: *"Which urgent referrals still have no appointment?"*
+
+![Copilot Studio agent answering from Dataverse](docs/images/agent.jpg)
 
 ---
 
@@ -126,7 +132,7 @@ A conversational agent to answer questions like *"Which urgent referrals still h
 - Dynamics 365 / Dataverse · Microsoft Cloud for Healthcare (FHIR-based data model)
 - C# (.NET Framework 4.6.2) Dataverse plugin, strong-name signed
 - Power Automate cloud flow with connection references
-- Copilot Studio *(in progress)*
+- Copilot Studio agent with Dataverse knowledge
 - Power Platform CLI (`pac`) for ALM, Git for source control
 
 ## Repository layout
