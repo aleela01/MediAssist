@@ -130,7 +130,7 @@ Agent: **MediAssist Agent** (generative orchestration, Dataverse knowledge)
 ## Tech stack
 
 - Dynamics 365 / Dataverse · Microsoft Cloud for Healthcare (FHIR-based data model)
-- C# (.NET Framework 4.6.2) Dataverse plugin, strong-name signed
+- C# (.NET Framework 4.6.2) Dataverse plugin
 - Power Automate cloud flow with connection references
 - Copilot Studio agent with Dataverse knowledge
 - Power Platform CLI (`pac`) for ALM, Git for source control
