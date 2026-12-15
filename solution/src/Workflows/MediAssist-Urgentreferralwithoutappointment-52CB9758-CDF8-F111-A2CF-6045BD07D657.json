@@ -1,0 +1,149 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_7d0f1"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedoffice365_a312b"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "Urgent_referral": {
+          "metadata": {
+            "operationMetadataId": "6ee65f0a-ba6e-4e78-bd43-5fae65078ea9"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "msemr_referralrequest",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "msemr_priority,msemr_status,msemr_appointmentemr",
+              "subscriptionRequest/filterexpression": "msemr_priority eq 935000001 and msemr_status eq 935000001 and _msemr_appointmentemr_value eq null"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          }
+        }
+      },
+      "actions": {
+        "Get_Patient": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "283d9d5f-9ad6-41cf-9a1c-ddbf41242be6"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "organization": "https://orga41ad1d7.crm.dynamics.com",
+              "entityName": "contacts",
+              "recordId": "@triggerOutputs()?['body/_msemr_subjectpatient_value']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "GetItemWithOrganization",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          }
+        },
+        "Get_Requester": {
+          "runAfter": {
+            "Get_Patient": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "organization": "https://orga41ad1d7.crm.dynamics.com",
+              "entityName": "contacts",
+              "recordId": "@triggerOutputs()?['body/_msemr_requesteragentpractitioner_value']",
+              "$select": "fullname,emailaddress1"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "GetItemWithOrganization",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          }
+        },
+        "Create_follow_up_task": {
+          "runAfter": {
+            "Get_Requester": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "organization": "https://orga41ad1d7.crm.dynamics.com",
+              "entityName": "tasks",
+              "item/subject": "URGENT: book appointment for @{outputs('Get_Patient')?['body/fullname']}",
+              "item/description": "Urgent referral without appointment.\nPatient: @{outputs('Get_Patient')?['body/fullname']}\nReason: @{triggerOutputs()?['body/msemr_name']}\nRequested by: @{outputs('Get_Requester')?['body/fullname']}\nReferral: https://orga41ad1d7.crm.dynamics.com/main.aspx?etn=msemr_referralrequest&pagetype=entityrecord&id=@{triggerOutputs()?['body/msemr_referralrequestid']}",
+              "item/scheduledend": "@{addDays(utcNow(),1)}",
+              "item/prioritycode": 2,
+              "item/regardingobjectid_contact_task@odata.bind": "/contacts(@{triggerOutputs()?['body/_msemr_subjectpatient_value']})"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "CreateRecordWithOrganization",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          }
+        },
+        "Send_an_email_(V2)": {
+          "runAfter": {
+            "Create_follow_up_task": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "emailMessage/To": "test@test.com",
+              "emailMessage/Subject": "URGENT referral without appointment – @{outputs('Get_Patient')?['body/fullname']}",
+              "emailMessage/Body": "<p><b>An urgent referral has no appointment yet.</b></p><table cellpadding=\"4\"><tr><td><b>Patient</b></td><td>@{outputs('Get_Patient')?['body/fullname']} (born @{if(empty(outputs('Get_Patient')?['body/birthdate']),'-',formatDateTime(outputs('Get_Patient')?['body/birthdate'],'dd/MM/yyyy'))})</td></tr><tr><td><b>Reason</b></td><td>@{triggerOutputs()?['body/msemr_name']}</td></tr><tr><td><b>Requested by</b></td><td>@{outputs('Get_Requester')?['body/fullname']}</td></tr><tr><td><b>Follow-up task</b></td><td>Created, due @{formatDateTime(addDays(utcNow(),1),'dd/MM/yyyy HH:mm')} UTC</td></tr></table><p><a href=\"https://orga41ad1d7.crm.dynamics.com/main.aspx?etn=msemr_referralrequest&pagetype=entityrecord&id=@{triggerOutputs()?['body/msemr_referralrequestid']}\">Open the referral in Dynamics 365</a></p><p style=\"color:#888;font-size:11px\">Sent automatically by MediAssist</p>",
+              "emailMessage/Importance": "High"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+              "operationId": "SendEmailV2",
+              "connectionName": "shared_office365"
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

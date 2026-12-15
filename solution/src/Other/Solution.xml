@@ -82,6 +82,7 @@
       </Addresses>
     </Publisher>
     <RootComponents>
+      <RootComponent type="29" id="{52cb9758-cdf8-f111-a2cf-6045bd07d657}" behavior="0" />
       <RootComponent type="91" id="{a691673a-c9f8-f111-a2ce-6045bd07deb0}" schemaName="MediAssist.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=1e080a506acaef09" behavior="0" />
       <RootComponent type="92" id="{ae91673a-c9f8-f111-a2ce-6045bd07deb0}" behavior="0" />
       <RootComponent type="92" id="{b391673a-c9f8-f111-a2ce-6045bd07deb0}" behavior="0" />
@@ -100,12 +101,20 @@
         <Dependent type="93" id="{b891673a-c9f8-f111-a2ce-6045bd07deb0}" />
       </MissingDependency>
       <MissingDependency>
+        <Required type="1" schemaName="msemr_referralrequest" displayName="Referral Request" solution="FHIRCommonCore (4.4.3.6)" />
+        <Dependent type="29" displayName="MediAssist - Urgent referral without appointment" id="{52cb9758-cdf8-f111-a2cf-6045bd07d657}" />
+      </MissingDependency>
+      <MissingDependency>
         <Required type="2" schemaName="msemr_actorpractitioner" displayName="Practitioner" parentSchemaName="msemr_appointmentemr" parentDisplayName="Appointment (EMR)" solution="FHIRCommonCore (4.4.3.6)" />
         <Dependent type="92" id="{b391673a-c9f8-f111-a2ce-6045bd07deb0}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="2" schemaName="msemr_actorpractitioner" displayName="Practitioner" parentSchemaName="msemr_appointmentemr" parentDisplayName="Appointment (EMR)" solution="FHIRCommonCore (4.4.3.6)" />
         <Dependent type="93" id="{b891673a-c9f8-f111-a2ce-6045bd07deb0}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="2" schemaName="msemr_appointmentemr" displayName="Appointment (EMR)" parentSchemaName="msemr_referralrequest" parentDisplayName="Referral Request" solution="FHIRCommonCore (4.4.3.6)" />
+        <Dependent type="29" displayName="MediAssist - Urgent referral without appointment" id="{52cb9758-cdf8-f111-a2cf-6045bd07d657}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="2" schemaName="msemr_appointmentstatus" displayName="Appointment status" parentSchemaName="msemr_appointmentemr" parentDisplayName="Appointment (EMR)" solution="FHIRCommonCore (4.4.3.6)" />
@@ -124,12 +133,20 @@
         <Dependent type="93" id="{b891673a-c9f8-f111-a2ce-6045bd07deb0}" />
       </MissingDependency>
       <MissingDependency>
+        <Required type="2" schemaName="msemr_priority" displayName="Referral Request Priority" parentSchemaName="msemr_referralrequest" parentDisplayName="Referral Request" solution="FHIRCommonCore (4.4.3.6)" />
+        <Dependent type="29" displayName="MediAssist - Urgent referral without appointment" id="{52cb9758-cdf8-f111-a2cf-6045bd07d657}" />
+      </MissingDependency>
+      <MissingDependency>
         <Required type="2" schemaName="msemr_starttime" displayName="Start time" parentSchemaName="msemr_appointmentemr" parentDisplayName="Appointment (EMR)" solution="FHIRCommonCore (4.4.3.6)" />
         <Dependent type="92" id="{b391673a-c9f8-f111-a2ce-6045bd07deb0}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="2" schemaName="msemr_starttime" displayName="Start time" parentSchemaName="msemr_appointmentemr" parentDisplayName="Appointment (EMR)" solution="FHIRCommonCore (4.4.3.6)" />
         <Dependent type="93" id="{b891673a-c9f8-f111-a2ce-6045bd07deb0}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="2" schemaName="msemr_status" displayName="Referral Request Status" parentSchemaName="msemr_referralrequest" parentDisplayName="Referral Request" solution="FHIRCommonCore (4.4.3.6)" />
+        <Dependent type="29" displayName="MediAssist - Urgent referral without appointment" id="{52cb9758-cdf8-f111-a2cf-6045bd07d657}" />
       </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>
