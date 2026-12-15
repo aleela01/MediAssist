@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<PluginAssembly FullName="MediAssist.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=1e080a506acaef09" PluginAssemblyId="a691673a-c9f8-f111-a2ce-6045bd07deb0" CustomizationLevel="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Description>MediAssist plugins</Description>
+  <IsolationMode>2</IsolationMode>
+  <SourceType>0</SourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <FileName>/PluginAssemblies/MediAssistPlugins-A691673A-C9F8-F111-A2CE-6045BD07DEB0/MediAssistPlugins.dll</FileName>
+  <PluginTypes>
+    <PluginType AssemblyQualifiedName="MediAssist.Plugins.PreventPractitionerDoubleBooking, MediAssist.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=1e080a506acaef09" PluginTypeId="ad91673a-c9f8-f111-a2ce-6045bd07deb0" Name="MediAssist.Plugins.PreventPractitionerDoubleBooking">
+      <FriendlyName>PreventPractitionerDoubleBooking</FriendlyName>
+    </PluginType>
+  </PluginTypes>
+</PluginAssembly>
