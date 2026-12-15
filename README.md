@@ -1,31 +1,159 @@
-# MediAssist — Referrals & Appointments on Microsoft Cloud for Healthcare
+# MediAssist — Urgent Referrals & Appointments on Dynamics 365 Healthcare
 
-Portfolio project built on **Dynamics 365 / Dataverse** with the **Microsoft Cloud for Healthcare** data model (FHIR-based `msemr_*` tables).
+A portfolio project built on **Microsoft Dynamics 365 / Dataverse** using the **Microsoft Cloud for Healthcare** data model (based on the HL7 **FHIR** standard).
 
-## Scope
-- Patient referrals (`msemr_referralrequest`) and appointments (`msemr_appointmentemr`)
-- C# plugin: prevents double-booking of a practitioner
-- Power Automate: urgent-referral alert, appointment reminder
-- Copilot Studio agent over referrals and appointments
+> All patients, practitioners and clinical data in this project are **fictional**.
 
-## Repository layout
-| Folder | Content |
+---
+
+## What this solves (in plain words)
+
+In a clinic, a doctor sends a patient to a specialist with a **referral**. Two things often go wrong:
+
+1. **A doctor gets double-booked** — two patients are scheduled in the same time slot.
+2. **An urgent referral is forgotten** — nobody books the appointment in time.
+
+MediAssist prevents both automatically:
+
+| Problem | What MediAssist does |
 |---|---|
-| `solution/src` | Unpacked Dataverse solution (`pac solution unpack`) |
-| `plugins/` | C# plugin project |
-| `data/` | Sample (fictional) test data |
-| `docs/` | Data model diagram, screenshots |
-| `scripts/` | Export / import scripts |
+| Double booking | Blocks the save and tells the user which slot is already taken |
+| Urgent referral without appointment | Creates a high-priority follow-up task for the staff **and** sends an email alert |
 
-## Prerequisites
-- .NET SDK 8+, Power Platform CLI (`pac`)
-- Target environment with Microsoft Cloud for Healthcare installed
+---
 
-## Usage
-```bash
-pac auth create --environment https://<org>.crm.dynamics.com
-./scripts/export.sh          # environment -> repo
-./scripts/import.sh          # repo -> environment
+## How it works
+
+```mermaid
+flowchart LR
+    A[Doctor creates<br/>URGENT referral] --> B{Has an<br/>appointment?}
+    B -- Yes --> C[Nothing to do]
+    B -- No --> D[Power Automate flow]
+    D --> E[Follow-up task<br/>due in 24h]
+    D --> F[Email alert<br/>to the clinic]
+
+    G[Staff books<br/>appointment] --> H{Practitioner already<br/>busy in that slot?}
+    H -- Yes --> I[C# plugin blocks the save<br/>with a clear message]
+    H -- No --> J[Appointment saved]
 ```
 
-Publisher prefix: `med`. All data in this repo is fictional.
+---
+
+## Data model
+
+MediAssist reuses the standard **Cloud for Healthcare** tables instead of inventing new ones:
+
+```mermaid
+erDiagram
+    CONTACT_PATIENT ||--o{ REFERRAL_REQUEST : "is subject of"
+    CONTACT_PRACTITIONER ||--o{ REFERRAL_REQUEST : "requests"
+    REFERRAL_REQUEST |o--o| APPOINTMENT_EMR : "is booked as"
+    CONTACT_PATIENT ||--o{ APPOINTMENT_EMR : "attends"
+    CONTACT_PRACTITIONER ||--o{ APPOINTMENT_EMR : "performs"
+    CONTACT_PATIENT ||--o{ TASK : "follow-up for"
+
+    CONTACT_PATIENT {
+        string fullname
+        date birthdate
+        choice msemr_contacttype "Patient"
+    }
+    CONTACT_PRACTITIONER {
+        string fullname
+        string emailaddress1
+        choice msemr_contacttype "Practitioner"
+    }
+    REFERRAL_REQUEST {
+        string msemr_name "reason"
+        choice msemr_priority "Routine / Urgent / Asap / Stat"
+        choice msemr_status "Draft / Active / Completed ..."
+        lookup msemr_subjectpatient
+        lookup msemr_requesteragentpractitioner
+        lookup msemr_appointmentemr
+    }
+    APPOINTMENT_EMR {
+        datetime msemr_starttime
+        datetime msemr_endtime
+        choice msemr_appointmentstatus "Booked / Cancelled / No Show ..."
+        lookup msemr_actorpatient
+        lookup msemr_actorpractitioner
+    }
+    TASK {
+        string subject
+        choice prioritycode "High"
+        datetime scheduledend "+24h"
+    }
+```
+
+| Business concept | Dataverse table |
+|---|---|
+| Patient / Practitioner | `contact` (distinguished by `msemr_contacttype`) |
+| Referral | `msemr_referralrequest` (FHIR ReferralRequest / ServiceRequest) |
+| Appointment | `msemr_appointmentemr` (FHIR Appointment, an activity) |
+| Follow-up | `task` (regarding the patient) |
+
+---
+
+## Features
+
+### 1. Double-booking prevention — C# plugin
+`plugins/MediAssist.Plugins/PreventPractitionerDoubleBooking.cs`
+
+- Runs **synchronously, PreOperation**, on Create and Update of `msemr_appointmentemr`
+- Checks for any overlapping appointment of the same practitioner (`start < newEnd AND end > newStart`)
+- Ignores Cancelled / No Show / Entered-in-Error appointments
+- On Update, excludes the record itself and reads unchanged values from a **Pre-Image**
+
+![Plugin blocking a double booking](docs/images/plugin-error.jpg)
+
+### 2. Urgent referral alert — Power Automate
+Flow: **MediAssist - Urgent referral without appointment**
+
+- Trigger: Dataverse row added/modified, filtered to `priority = Urgent AND status = Active AND no appointment`
+- Creates a **High-priority task** on the patient's timeline, due in 24 hours
+- Sends an **email alert** (Office 365 Outlook)
+
+![Email alert](docs/images/email.png)
+
+![Follow-up task on the patient timeline](docs/images/task.jpg)
+
+### 3. AI agent — Copilot Studio *(in progress)*
+A conversational agent to answer questions like *"Which urgent referrals still have no appointment?"*.
+
+---
+
+## Tech stack
+
+- Dynamics 365 / Dataverse · Microsoft Cloud for Healthcare (FHIR-based data model)
+- C# (.NET Framework 4.6.2) Dataverse plugin, strong-name signed
+- Power Automate cloud flow with connection references
+- Copilot Studio *(in progress)*
+- Power Platform CLI (`pac`) for ALM, Git for source control
+
+## Repository layout
+
+| Folder | Content |
+|---|---|
+| `solution/src` | Unpacked Dataverse solution (`pac solution unpack`) — plugin registration, flow, connection references |
+| `plugins/` | C# plugin project |
+| `data/` | Description of the fictional test data |
+| `docs/images/` | Screenshots used in this README |
+| `scripts/` | Export / import scripts |
+
+## Run it yourself
+
+Prerequisites: .NET SDK 8+, Power Platform CLI, an environment with **Microsoft Cloud for Healthcare** installed.
+
+```bash
+pac auth create --environment https://<your-org>.crm.dynamics.com
+./scripts/import.sh          # pack solution/src and import it
+```
+
+After import, open the flow and set its connections (Dataverse, Office 365 Outlook).
+
+To save changes back to the repo:
+
+```bash
+./scripts/export.sh          # environment -> repo
+```
+
+Publisher prefix: `med`.
