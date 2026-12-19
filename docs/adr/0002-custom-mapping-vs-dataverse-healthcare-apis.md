@@ -45,8 +45,8 @@ Part of the Microsoft Cloud for Healthcare data integration toolkit:
 
 ## Decision
 
-**Option A: custom mapping in a C# Azure Function.** Option B is kept as the reference point for this
-comparison and, if the toolkit is installed in the sandbox, tested once with the same synthetic bundles.
+**Option A: custom mapping in a C# Azure Function** is implemented. Option B is analysed on paper only,
+as the architectural reference point for this comparison (see *Sources and limits of this analysis*).
 
 Reasons:
 
@@ -63,6 +63,16 @@ The code is structured so that it stays extensible without becoming an engine:
 - a single Dataverse writer that performs upserts on an alternate key built from the FHIR logical id.
 
 Adding Encounter later means adding one mapper and its tests.
+
+## Sources and limits of this analysis
+
+- Option B was assessed from Microsoft Learn documentation read on 2026-12-19
+  ([overview](https://learn.microsoft.com/industry/healthcare/business-applications/dataverse-healthcare-apis-overview),
+  [usage](https://learn.microsoft.com/industry/healthcare/business-applications/use-dataverse-healthcare-apis),
+  [toolkit](https://learn.microsoft.com/industry/healthcare/business-applications/data-integration-toolkit-overview)).
+- Not verified hands-on: performance, the exact default attribute maps for ServiceRequest, how map errors surface in
+  practice, and the content of the new downloadable source package. These rows of the comparison are based on documentation, not tests.
+- To revisit after implementation: update this ADR with what option A actually cost to build and test.
 
 ## When option B would be the better choice
 
