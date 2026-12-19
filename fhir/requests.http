@@ -1,0 +1,78 @@
+# MediAssist FHIR requests (VS Code REST Client extension: humao.rest-client)
+#
+# 1. Set @fhirUrl to your FHIR service endpoint (Azure portal > FHIR service > Overview > FHIR metadata endpoint, without /metadata).
+# 2. Get a token (you need the "FHIR Data Contributor" role on the FHIR service):
+#      az login
+#      az account get-access-token --resource https://<workspace>-<fhir>.fhir.azurehealthcareapis.com --query accessToken -o tsv
+# 3. Paste it into @token. Tokens expire after about an hour.
+#
+# All data is synthetic.
+
+@fhirUrl = https://<workspace>-<fhir>.fhir.azurehealthcareapis.com
+@token = <paste-token-here>
+@sid = https://mediassist.example/fhir/sid
+
+### Capability statement: what this server supports (no token needed on most servers, AHDS requires one)
+GET {{fhirUrl}}/metadata
+Authorization: Bearer {{token}}
+
+### Load practitioners and patients (transaction, conditional updates by identifier: safe to re-run)
+POST {{fhirUrl}}
+Authorization: Bearer {{token}}
+Content-Type: application/fhir+json
+
+< ./bundles/01-baseline-practitioners-and-patients.json
+
+### Urgent referral for Giorgio Greco (transaction with urn:uuid references)
+POST {{fhirUrl}}
+Authorization: Bearer {{token}}
+Content-Type: application/fhir+json
+
+< ./bundles/02-urgent-referral-giorgio-greco.json
+
+### Invalid for MediAssist rules (no requester, no reason) but valid base FHIR: accepted by the server, rejected later by the integration
+POST {{fhirUrl}}
+Authorization: Bearer {{token}}
+Content-Type: application/fhir+json
+
+< ./bundles/03-invalid-urgent-referral-no-requester.json
+
+### Search: patient by business identifier (token search, system|value)
+GET {{fhirUrl}}/Patient?identifier={{sid}}/patient-mrn|MA-P-0004
+Authorization: Bearer {{token}}
+
+### Search: patients by family name (string search, case and accent insensitive, starts-with)
+GET {{fhirUrl}}/Patient?family=gre
+Authorization: Bearer {{token}}
+
+### Search: active urgent referrals, with subject and requester included in the same response
+GET {{fhirUrl}}/ServiceRequest?status=active&priority=urgent&_include=ServiceRequest:subject&_include=ServiceRequest:requester
+Authorization: Bearer {{token}}
+
+### Search with chaining: referrals for a patient found by identifier, in one request
+GET {{fhirUrl}}/ServiceRequest?subject:Patient.identifier={{sid}}/patient-mrn|MA-P-0004
+Authorization: Bearer {{token}}
+
+### Reverse include: a patient plus all referrals that point to it
+GET {{fhirUrl}}/Patient?identifier={{sid}}/patient-mrn|MA-P-0004&_revinclude=ServiceRequest:subject
+Authorization: Bearer {{token}}
+
+### Changed since a date (what an incremental sync would ask)
+GET {{fhirUrl}}/ServiceRequest?_lastUpdated=ge2026-12-19&_sort=-_lastUpdated
+Authorization: Bearer {{token}}
+
+### History of one resource: every version (replace <id> with an id from a search result)
+GET {{fhirUrl}}/ServiceRequest/<id>/_history
+Authorization: Bearer {{token}}
+
+### Validate a resource against the base spec without saving it
+POST {{fhirUrl}}/ServiceRequest/$validate
+Authorization: Bearer {{token}}
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "ServiceRequest",
+  "status": "active",
+  "intent": "order",
+  "subject": { "reference": "Patient/does-not-matter-for-validate" }
+}

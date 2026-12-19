@@ -127,6 +127,18 @@ Agent: **MediAssist Agent** (generative orchestration, Dataverse knowledge)
 
 ---
 
+## Stage 2 (in progress): FHIR integration
+
+An Azure Health Data Services FHIR service plays the hospital EHR. Referrals created there as FHIR R4
+`ServiceRequest` resources flow into the `msemr_*` tables and trigger the existing automation.
+
+- [ADR 0001](docs/adr/0001-fhir-service-as-clinical-source.md): FHIR is the clinical source of truth, Dataverse the operational layer
+- [ADR 0002](docs/adr/0002-custom-mapping-vs-dataverse-healthcare-apis.md): custom C# mapping vs the Dataverse healthcare APIs
+- [Data ownership and mapping](docs/mapping/data-ownership-and-mapping.md): what is kept, transformed, referenced or dropped, field by field
+- [Synthetic FHIR bundles and requests](fhir/README.md)
+
+---
+
 ## Tech stack
 
 - Dynamics 365 / Dataverse · Microsoft Cloud for Healthcare (FHIR-based data model)
@@ -142,7 +154,10 @@ Agent: **MediAssist Agent** (generative orchestration, Dataverse knowledge)
 | `solution/src` | Unpacked Dataverse solution (`pac solution unpack`) — plugin registration, flow, connection references |
 | `plugins/` | C# plugin project |
 | `data/` | Description of the fictional test data |
+| `docs/adr/` | Architecture decision records |
+| `docs/mapping/` | FHIR → Dataverse data ownership and mapping |
 | `docs/images/` | Screenshots used in this README |
+| `fhir/` | Synthetic FHIR bundles and REST requests |
 | `scripts/` | Export / import scripts |
 
 ## Run it yourself
