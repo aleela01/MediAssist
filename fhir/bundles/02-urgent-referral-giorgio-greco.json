@@ -78,7 +78,7 @@
       }
     },
     {
-      "fullUrl": "uen:uuid:6f1c2a3e-0003-4c1d-9a00-0000000000e3",
+      "fullUrl": "urn:uuid:6f1c2a3e-0003-4c1d-9a00-0000000000e3",
       "resource": {
         "resourceType": "ServiceRequest",
         "identifier": [
